@@ -3,10 +3,12 @@ package com.nicolas.blog_api.service;
 import com.nicolas.blog_api.dto.PostDTO;
 import com.nicolas.blog_api.model.Author;
 import com.nicolas.blog_api.model.Post;
+import com.nicolas.blog_api.repository.AuthorRepository;
 import com.nicolas.blog_api.repository.PostRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -23,7 +25,6 @@ public class PostService {
     }
 
     public List<PostDTO> getAllPosts() {
-
         List<Post> posts = postRepository.findAll();
         List<PostDTO> postDTOs = new ArrayList<>();
 
@@ -35,27 +36,21 @@ public class PostService {
     }
 
     public PostDTO getPostById(Long id) {
-
         Optional<Post> post = postRepository.findById(id);
-
-        if (post.isPresent()) {
-            return PostDTO.fromEntity(post.get());
-        }
-
-        return null;
+        return post.map(PostDTO::fromEntity).orElse(null);
     }
 
     @Transactional
     public PostDTO createPost(PostDTO postDTO) {
 
-        Optional<Author> author = authorRepository.findById(postDTO.getAuthorId());
-
-        if (author.isEmpty()) {
-            return null;
-        }
+        Author author = authorRepository.findById(postDTO.getAuthorId())
+                .orElseThrow(() -> new RuntimeException(
+                        "No existe un autor con ID: " + postDTO.getAuthorId()));
 
         Post post = postDTO.toEntity();
-        post.setAuthor(author.get());
+
+        post.setAuthor(author);
+        post.setCreatedAt(LocalDateTime.now());
 
         Post savedPost = postRepository.save(post);
 
@@ -67,48 +62,47 @@ public class PostService {
 
         Optional<Post> existingPost = postRepository.findById(id);
 
-        if (existingPost.isPresent()) {
-
-            Post post = existingPost.get();
-
-            post.setTitle(postDTO.getTitle());
-            post.setContent(postDTO.getContent());
-            post.setCreatedAt(postDTO.getCreatedAt());
-
-            if (postDTO.getAuthorId() != null) {
-
-                Optional<Author> author = authorRepository.findById(postDTO.getAuthorId());
-
-                if (author.isPresent()) {
-                    post.setAuthor(author.get());
-                }
-            }
-
-            Post updatedPost = postRepository.save(post);
-
-            return PostDTO.fromEntity(updatedPost);
+        if (existingPost.isEmpty()) {
+            return null;
         }
 
-        return null;
+        Post post = existingPost.get();
+
+        post.setTitle(postDTO.getTitle());
+        post.setContent(postDTO.getContent());
+
+        if (postDTO.getCreatedAt() != null) {
+            post.setCreatedAt(postDTO.getCreatedAt());
+        }
+
+        if (postDTO.getAuthorId() != null) {
+
+            Author author = authorRepository.findById(postDTO.getAuthorId())
+                    .orElseThrow(() -> new RuntimeException(
+                            "No existe un autor con ID: " + postDTO.getAuthorId()));
+
+            post.setAuthor(author);
+        }
+
+        Post updatedPost = postRepository.save(post);
+
+        return PostDTO.fromEntity(updatedPost);
     }
 
     @Transactional
     public boolean deletePost(Long id) {
 
-        Optional<Post> post = postRepository.findById(id);
-
-        if (post.isPresent()) {
-            postRepository.deleteById(id);
-            return true;
+        if (!postRepository.existsById(id)) {
+            return false;
         }
 
-        return false;
+        postRepository.deleteById(id);
+        return true;
     }
 
     public List<PostDTO> getPostsByAuthor(Long authorId) {
 
         List<Post> posts = postRepository.findByAuthorId(authorId);
-
         List<PostDTO> postDTOs = new ArrayList<>();
 
         for (Post post : posts) {

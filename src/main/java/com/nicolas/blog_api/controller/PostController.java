@@ -2,11 +2,13 @@ package com.nicolas.blog_api.controller;
 
 import com.nicolas.blog_api.dto.PostDTO;
 import com.nicolas.blog_api.service.PostService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
+@CrossOrigin(origins = "http://127.0.0.1:5500")
 @RequestMapping("/api/posts")
 public class PostController {
 
@@ -22,8 +24,14 @@ public class PostController {
     }
 
     @GetMapping("/{id}")
-    public PostDTO getPostById(@PathVariable Long id) {
-        return postService.getPostById(id);
+    public ResponseEntity<PostDTO> getPostById(@PathVariable Long id) {
+        PostDTO postDTO = postService.getPostById(id);
+
+        if (postDTO == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(postDTO);
     }
 
     @GetMapping("/author/{authorId}")
@@ -32,17 +40,35 @@ public class PostController {
     }
 
     @PostMapping
-    public PostDTO createPost(@RequestBody PostDTO postDTO) {
-        return postService.createPost(postDTO);
+    public ResponseEntity<PostDTO> createPost(@RequestBody PostDTO postDTO) {
+        PostDTO createdPost = postService.createPost(postDTO);
+
+        if (createdPost == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(createdPost);
     }
 
     @PutMapping("/{id}")
-    public PostDTO updatePost(@PathVariable Long id, @RequestBody PostDTO postDTO) {
-        return postService.updatePost(id, postDTO);
+    public ResponseEntity<PostDTO> updatePost(@PathVariable Long id, @RequestBody PostDTO postDTO) {
+        PostDTO updatedPost = postService.updatePost(id, postDTO);
+
+        if (updatedPost == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(updatedPost);
     }
 
     @DeleteMapping("/{id}")
-    public boolean deletePost(@PathVariable Long id) {
-        return postService.deletePost(id);
+    public ResponseEntity<Void> deletePost(@PathVariable Long id) {
+        boolean deleted = postService.deletePost(id);
+
+        if (deleted) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.notFound().build();
     }
 }

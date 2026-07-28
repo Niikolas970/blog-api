@@ -2,12 +2,14 @@ package com.nicolas.blog_api.controller;
 
 import com.nicolas.blog_api.dto.CommentDTO;
 import com.nicolas.blog_api.service.CommentService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/comments")
+@CrossOrigin(origins = "http://127.0.0.1:5500")
 public class CommentController {
 
     private final CommentService commentService;
@@ -22,8 +24,14 @@ public class CommentController {
     }
 
     @GetMapping("/{id}")
-    public CommentDTO getCommentById(@PathVariable Long id) {
-        return commentService.getCommentById(id);
+    public ResponseEntity<CommentDTO> getCommentById(@PathVariable Long id) {
+        CommentDTO commentDTO = commentService.getCommentById(id);
+
+        if (commentDTO == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(commentDTO);
     }
 
     @GetMapping("/post/{postId}")
@@ -32,17 +40,35 @@ public class CommentController {
     }
 
     @PostMapping
-    public CommentDTO createComment(@RequestBody CommentDTO commentDTO) {
-        return commentService.createComment(commentDTO);
+    public ResponseEntity<CommentDTO> createComment(@RequestBody CommentDTO commentDTO) {
+        CommentDTO createdComment = commentService.createComment(commentDTO);
+
+        if (createdComment == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(createdComment);
     }
 
     @PutMapping("/{id}")
-    public CommentDTO updateComment(@PathVariable Long id, @RequestBody CommentDTO commentDTO) {
-        return commentService.updateComment(id, commentDTO);
+    public ResponseEntity<CommentDTO> updateComment(@PathVariable Long id, @RequestBody CommentDTO commentDTO) {
+        CommentDTO updatedComment = commentService.updateComment(id, commentDTO);
+
+        if (updatedComment == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(updatedComment);
     }
 
     @DeleteMapping("/{id}")
-    public boolean deleteComment(@PathVariable Long id) {
-        return commentService.deleteComment(id);
+    public ResponseEntity<Void> deleteComment(@PathVariable Long id) {
+        boolean deleted = commentService.deleteComment(id);
+
+        if (deleted) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.notFound().build();
     }
 }
