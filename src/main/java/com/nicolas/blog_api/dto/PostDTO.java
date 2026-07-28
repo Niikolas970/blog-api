@@ -1,5 +1,7 @@
 package com.nicolas.blog_api.dto;
+
 import com.nicolas.blog_api.model.Post;
+
 import java.time.LocalDateTime;
 
 public class PostDTO {
@@ -8,15 +10,17 @@ public class PostDTO {
     private String title;
     private String content;
     private LocalDateTime createdAt;
+    private Long authorId;
 
     public PostDTO() {
     }
 
-    public PostDTO(Long id, String title, String content, LocalDateTime createdAt) {
+    public PostDTO(Long id, String title, String content, LocalDateTime createdAt, Long authorId) {
         this.id = id;
         this.title = title;
         this.content = content;
         this.createdAt = createdAt;
+        this.authorId = authorId;
     }
 
     public Long getId() {
@@ -51,12 +55,21 @@ public class PostDTO {
         this.createdAt = createdAt;
     }
 
+    public Long getAuthorId() {
+        return authorId;
+    }
+
+    public void setAuthorId(Long authorId) {
+        this.authorId = authorId;
+    }
+
     public static PostDTO fromEntity(Post post) {
         return new PostDTO(
                 post.getId(),
                 post.getTitle(),
                 post.getContent(),
-                post.getCreatedAt()
+                post.getCreatedAt(),
+                post.getAuthor().getId()
         );
     }
 
@@ -70,5 +83,4 @@ public class PostDTO {
 
         return post;
     }
-
 }
